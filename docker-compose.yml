@@ -1,0 +1,67 @@
+services:
+  db:
+    image: public.ecr.aws/docker/library/postgres:15
+    container_name: poc_db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      POSTGRES_DB: ${POSTGRES_DB:-reports}
+    command: [
+      "postgres",
+      "-c", "shared_preload_libraries=pg_stat_statements",
+      "-c", "pg_stat_statements.track=all",
+      "-c", "shared_buffers=128MB",
+      "-c", "work_mem=4MB",
+      "-c", "effective_cache_size=256MB",
+      "-c", "max_connections=100"
+    ]
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-user} -d ${POSTGRES_DB:-reports}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    mem_limit: "350m"
+    cpus: "2.0"
+
+  pgbouncer:
+    image: public.ecr.aws/bitnami/pgbouncer:1
+    container_name: poc_pgbouncer
+    environment:
+      # Where PgBouncer should route connections
+      POSTGRESQL_HOST: db
+      POSTGRESQL_PORT_NUMBER: 5432
+      POSTGRESQL_USERNAME: ${POSTGRES_USER:-user}
+      POSTGRESQL_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      POSTGRESQL_DATABASE: ${POSTGRES_DB:-reports}
+
+      # Map the logical DB name to the real server/db
+      PGBOUNCER_DATABASES: "reports=host=db port=5432 dbname=${POSTGRES_DB:-reports}"
+
+      # Auth must match Postgres (PG15 defaults to SCRAM)
+      PGBOUNCER_AUTH_TYPE: "scram-sha-256"
+
+      # Pooling/tuning
+      PGBOUNCER_POOL_MODE: transaction
+      PGBOUNCER_MAX_CLIENT_CONN: "1000"
+      PGBOUNCER_DEFAULT_POOL_SIZE: "20"
+      PGBOUNCER_RESERVE_POOL_SIZE: "5"
+
+      # Avoid noisy startup params
+      PGBOUNCER_IGNORE_STARTUP_PARAMETERS: "extra_float_digits"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "6432:6432"
+    restart: unless-stopped
+    mem_limit: "32m"
+    cpus: "0.2"
+
+
+volumes:
+  pgdata:
