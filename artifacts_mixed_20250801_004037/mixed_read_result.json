@@ -1,0 +1,21 @@
+﻿{
+    "testKind":  null,
+    "concurrency":  500,
+    "totalRequests":  5000,
+    "successCount":  5000,
+    "failureCount":  0,
+    "durationSeconds":  4.583046335,
+    "throughputRps":  1090.9774055339112,
+    "minMs":  0.998982,
+    "maxMs":  3875.312289,
+    "avgMs":  349.889672,
+    "p50Ms":  273.851522,
+    "p95Ms":  1217.743822,
+    "p99Ms":  1801.687471,
+    "usedVirtualThreads":  false,
+    "idRangeUpper":  10000,
+    "PSComputerName":  "localhost",
+    "RunspaceId":  "0a2052eb-914b-489a-96f7-1d0949a74281",
+    "PSShowComputerName":  false,
+    "PSSourceJobInstanceId":  "b1d9895b-e651-48a7-bcba-5b977e36c925"
+}

@@ -1,0 +1,13 @@
+FROM public.ecr.aws/docker/library/postgres:15
+
+# Build tools + PG dev headers + git
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends build-essential make ca-certificates git postgresql-server-dev-15 && \
+    rm -rf /var/lib/apt/lists/*
+
+# Build & install pg_profile via PGXS
+ENV PG_CONFIG=/usr/lib/postgresql/15/bin/pg_config
+RUN git clone --depth 1 https://github.com/zubkov-andrei/pg_profile.git /tmp/pg_profile && \
+    make -C /tmp/pg_profile USE_PGXS=1 PG_CONFIG=${PG_CONFIG} && \
+    make -C /tmp/pg_profile USE_PGXS=1 PG_CONFIG=${PG_CONFIG} install && \
+    rm -rf /tmp/pg_profile

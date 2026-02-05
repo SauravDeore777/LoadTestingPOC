@@ -1,0 +1,20 @@
+﻿{
+    "testKind":  "insert",
+    "concurrency":  500,
+    "totalRequests":  5000,
+    "successCount":  4986,
+    "failureCount":  14,
+    "durationSeconds":  5.638866797,
+    "throughputRps":  886.7029812905155,
+    "minMs":  0.0,
+    "maxMs":  3209.616296,
+    "avgMs":  433.078768,
+    "p50Ms":  401.110296,
+    "p95Ms":  1305.945905,
+    "p99Ms":  1923.375549,
+    "usedVirtualThreads":  false,
+    "idRangeUpper":  0,
+    "PSComputerName":  "localhost",
+    "RunspaceId":  "7a6120d3-25f7-44a5-a9f8-ec98665cad09",
+    "PSShowComputerName":  false
+}
